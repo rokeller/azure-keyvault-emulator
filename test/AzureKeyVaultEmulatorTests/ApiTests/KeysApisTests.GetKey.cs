@@ -14,7 +14,8 @@ partial class KeysApisTests
         string expectedName = Guid.NewGuid().ToString();
 
         KeyVaultKey key1 = await CreateKeyAsync(expectedName);
-        KeyVaultKey actualLatest = await client.GetKeyAsync(expectedName);
+        KeyVaultKey actualLatest = await client.GetKeyAsync(
+            expectedName, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(key1.Id, actualLatest.Id);
         Assert.Equal(key1.Properties.Enabled, actualLatest.Properties.Enabled);
         Assert.Equal(key1.Properties.NotBefore, actualLatest.Properties.NotBefore);
@@ -22,7 +23,8 @@ partial class KeysApisTests
         Assert.Equal(key1.Properties.Version, actualLatest.Properties.Version);
 
         KeyVaultKey key2 = await CreateKeyAsync(expectedName);
-        actualLatest = await client.GetKeyAsync(expectedName);
+        actualLatest = await client.GetKeyAsync(
+            expectedName, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(key2.Id, actualLatest.Id);
         Assert.Equal(key2.Properties.Enabled, actualLatest.Properties.Enabled);
         Assert.Equal(key2.Properties.NotBefore, actualLatest.Properties.NotBefore);
@@ -37,7 +39,10 @@ partial class KeysApisTests
         KeyVaultKey expectedKey = await CreateKeyAsync(expectedName);
 
         Response<KeyVaultKey> actualLatestKey = await client
-            .GetKeyAsync(expectedName, expectedKey.Properties.Version);
+            .GetKeyAsync(
+                expectedName,
+                expectedKey.Properties.Version,
+                TestContext.Current.CancellationToken);
         Assert.Equal(expectedKey.Id, actualLatestKey.Value.Id);
         Assert.Equal(expectedKey.Properties.Version, actualLatestKey.Value.Properties.Version);
     }
@@ -51,7 +56,10 @@ partial class KeysApisTests
         await CreateKeyAsync(expectedName);
 
         Response<KeyVaultKey> actualLatest = await client
-            .GetKeyAsync(expectedName, expected.Properties.Version);
+            .GetKeyAsync(
+                expectedName,
+                expected.Properties.Version,
+                TestContext.Current.CancellationToken);
         Assert.Equal(expected.Id, actualLatest.Value.Id);
         Assert.Equal(expected.Properties.Version, actualLatest.Value.Properties.Version);
     }
@@ -62,7 +70,8 @@ partial class KeysApisTests
         string name = Guid.NewGuid().ToString();
 
         RequestFailedException ex = await Assert.ThrowsAsync<RequestFailedException>(
-            () => client.GetKeyAsync(name));
+            () => client.GetKeyAsync(
+                name, cancellationToken: TestContext.Current.CancellationToken));
         Assert.Equal(404, ex.Status);
     }
 
@@ -75,7 +84,8 @@ partial class KeysApisTests
         await CreateKeyAsync(name);
 
         RequestFailedException ex = await Assert.ThrowsAsync<RequestFailedException>(
-            () => client.GetKeyAsync(name, version));
+            () => client.GetKeyAsync(
+                name, version, TestContext.Current.CancellationToken));
         Assert.Equal(404, ex.Status);
     }
 }

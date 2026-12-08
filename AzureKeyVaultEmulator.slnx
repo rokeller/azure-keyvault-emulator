@@ -1,0 +1,9 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="src/AzureKeyVaultEmulator/AzureKeyVaultEmulator.csproj" />
+  <Project Path="test/AzureKeyVaultEmulatorTests/AzureKeyVaultEmulatorTests.csproj" />
+</Solution>

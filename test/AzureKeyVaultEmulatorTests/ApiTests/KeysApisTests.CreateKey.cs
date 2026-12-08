@@ -29,7 +29,8 @@ partial class KeysApisTests
             .WithKeyOperation(KeyOperation.UnwrapKey);
         string keyName = $"{keyType}-{Guid.NewGuid():N}";
 
-        Response<KeyVaultKey> result = await client.CreateKeyAsync(keyName, type, options);
+        Response<KeyVaultKey> result = await client.CreateKeyAsync(
+            keyName, type, options, TestContext.Current.CancellationToken);
         KeyVaultKey key = result.Value;
 
         Assert.NotNull(key.Id);
@@ -71,7 +72,8 @@ partial class KeysApisTests
         string keyName = $"{keyType}-{Guid.NewGuid():N}";
 
         RequestFailedException ex = await Assert.ThrowsAsync<RequestFailedException>(
-            () => client.CreateKeyAsync(keyName, type, options));
+            () => client.CreateKeyAsync(
+                keyName, type, options, TestContext.Current.CancellationToken));
         Assert.Equal(500, ex.Status);
     }
 
@@ -87,7 +89,8 @@ partial class KeysApisTests
         {
             CurveName = new KeyCurveName(curveName),
         };
-        Response<KeyVaultKey> result = await client.CreateEcKeyAsync(options);
+        Response<KeyVaultKey> result = await client.CreateEcKeyAsync(
+            options, TestContext.Current.CancellationToken);
         KeyVaultKey key = result.Value;
         Assert.Equal(KeyType.Ec, key.KeyType);
         Assert.Equal(new KeyCurveName(curveName), key.Key.CurveName);
@@ -104,7 +107,8 @@ partial class KeysApisTests
         {
             KeySize = keySize,
         };
-        Response<KeyVaultKey> result = await client.CreateRsaKeyAsync(options);
+        Response<KeyVaultKey> result = await client.CreateRsaKeyAsync(
+            options, TestContext.Current.CancellationToken);
         KeyVaultKey key = result.Value;
         Assert.Equal(KeyType.Rsa, key.KeyType);
         Assert.NotNull(key.Key.N);

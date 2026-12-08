@@ -13,7 +13,8 @@ partial class SecretsApisTests
     public async Task BackupSecretCauses404ForInexistentSecrets()
     {
         RequestFailedException ex = await Assert.ThrowsAsync<RequestFailedException>(
-            () => client.BackupSecretAsync(Guid.NewGuid().ToString()));
+            () => client.BackupSecretAsync(
+                Guid.NewGuid().ToString(), TestContext.Current.CancellationToken));
         Assert.Equal(404, ex.Status);
     }
 
@@ -23,7 +24,8 @@ partial class SecretsApisTests
         string name = Guid.NewGuid().ToString();
         await CreateSecretAsync(name);
 
-        byte[] backup = await client.BackupSecretAsync(name);
+        byte[] backup = await client.BackupSecretAsync(
+            name, TestContext.Current.CancellationToken);
         Assert.NotNull(backup);
     }
 
@@ -32,7 +34,8 @@ partial class SecretsApisTests
     {
         byte[] backup = new byte[128];
         RequestFailedException ex = await Assert.ThrowsAsync<RequestFailedException>(
-            () => client.RestoreSecretBackupAsync(backup));
+            () => client.RestoreSecretBackupAsync(
+                backup, TestContext.Current.CancellationToken));
         Assert.Equal(500, ex.Status);
     }
 
@@ -41,10 +44,12 @@ partial class SecretsApisTests
     {
         string name = Guid.NewGuid().ToString();
         await CreateSecretAsync(name);
-        byte[] backup = await client.BackupSecretAsync(name);
+        byte[] backup = await client.BackupSecretAsync(
+            name, TestContext.Current.CancellationToken);
 
         RequestFailedException ex = await Assert.ThrowsAsync<RequestFailedException>(
-            () => client.RestoreSecretBackupAsync(backup));
+            () => client.RestoreSecretBackupAsync(
+                backup, TestContext.Current.CancellationToken));
         Assert.Equal(409, ex.Status);
     }
 
@@ -66,7 +71,8 @@ partial class SecretsApisTests
         byte[] backup = WebEncoders.Base64UrlDecode(backupBase64);
 
         RequestFailedException ex = await Assert.ThrowsAsync<RequestFailedException>(
-            () => client.RestoreSecretBackupAsync(backup));
+            () => client.RestoreSecretBackupAsync(
+                backup, TestContext.Current.CancellationToken));
         Assert.Equal(400, ex.Status);
     }
 
@@ -76,13 +82,16 @@ partial class SecretsApisTests
         string name = Guid.NewGuid().ToString();
         KeyVaultSecret initial = await CreateSecretAsync(name);
 
-        byte[] backup = await client.BackupSecretAsync(name);
+        byte[] backup = await client.BackupSecretAsync(
+            name, TestContext.Current.CancellationToken);
         Assert.NotNull(backup);
 
-        await client.StartDeleteSecretAsync(name);
+        await client.StartDeleteSecretAsync(
+            name, TestContext.Current.CancellationToken);
 
         // Now restore the backup.
-        SecretProperties restored = await client.RestoreSecretBackupAsync(backup);
+        SecretProperties restored = await client.RestoreSecretBackupAsync(
+            backup, TestContext.Current.CancellationToken);
         Assert.Equivalent(initial.Properties, restored);
     }
 }

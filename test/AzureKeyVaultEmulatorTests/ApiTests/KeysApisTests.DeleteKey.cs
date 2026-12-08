@@ -15,16 +15,18 @@ partial class KeysApisTests
         KeyVaultKey v1 = await CreateKeyAsync(name);
         KeyVaultKey v2 = await CreateKeyAsync(name);
 
-        await client.StartDeleteKeyAsync(name);
+        await client.StartDeleteKeyAsync(name, TestContext.Current.CancellationToken);
 
         RequestFailedException ex;
 
         ex = await Assert.ThrowsAsync<RequestFailedException>(
-            () => client.GetKeyAsync(name, v1.Properties.Version));
+            () => client.GetKeyAsync(
+                name, v1.Properties.Version, TestContext.Current.CancellationToken));
         Assert.Equal(404, ex.Status);
 
         ex = await Assert.ThrowsAsync<RequestFailedException>(
-            () => client.GetKeyAsync(name, v2.Properties.Version));
+            () => client.GetKeyAsync(
+                name, v2.Properties.Version, TestContext.Current.CancellationToken));
         Assert.Equal(404, ex.Status);
     }
 }

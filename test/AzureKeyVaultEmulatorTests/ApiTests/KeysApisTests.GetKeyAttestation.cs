@@ -15,12 +15,14 @@ partial class KeysApisTests
 
         KeyVaultKey key1 = await CreateKeyAsync(expectedName);
         RequestFailedException ex = await Assert.ThrowsAsync<RequestFailedException>(
-            () => client.GetKeyAttestationAsync(expectedName));
+            () => client.GetKeyAttestationAsync(
+                expectedName, cancellationToken: TestContext.Current.CancellationToken));
         Assert.Equal(400, ex.Status);
 
         KeyVaultKey key2 = await CreateKeyAsync(expectedName);
         ex = await Assert.ThrowsAsync<RequestFailedException>(
-            () => client.GetKeyAttestationAsync(expectedName));
+            () => client.GetKeyAttestationAsync(
+                expectedName, cancellationToken: TestContext.Current.CancellationToken));
         Assert.Equal(400, ex.Status);
     }
 
@@ -31,7 +33,10 @@ partial class KeysApisTests
         KeyVaultKey expectedKey = await CreateKeyAsync(expectedName);
 
         RequestFailedException ex = await Assert.ThrowsAsync<RequestFailedException>(
-            () => client.GetKeyAttestationAsync(expectedName, expectedKey.Properties.Version));
+            () => client.GetKeyAttestationAsync(
+                expectedName,
+                expectedKey.Properties.Version,
+                TestContext.Current.CancellationToken));
         Assert.Equal(400, ex.Status);
     }
 
@@ -44,7 +49,10 @@ partial class KeysApisTests
         await CreateKeyAsync(expectedName);
 
         RequestFailedException ex = await Assert.ThrowsAsync<RequestFailedException>(
-            () => client.GetKeyAttestationAsync(expectedName, expected.Properties.Version));
+            () => client.GetKeyAttestationAsync(
+                expectedName,
+                expected.Properties.Version,
+                TestContext.Current.CancellationToken));
         Assert.Equal(400, ex.Status);
     }
 
@@ -54,7 +62,8 @@ partial class KeysApisTests
         string name = Guid.NewGuid().ToString();
 
         RequestFailedException ex = await Assert.ThrowsAsync<RequestFailedException>(
-            () => client.GetKeyAttestationAsync(name));
+            () => client.GetKeyAttestationAsync(
+                name, cancellationToken: TestContext.Current.CancellationToken));
         Assert.Equal(400, ex.Status);
     }
 
@@ -67,7 +76,8 @@ partial class KeysApisTests
         await CreateKeyAsync(name);
 
         RequestFailedException ex = await Assert.ThrowsAsync<RequestFailedException>(
-            () => client.GetKeyAttestationAsync(name, version));
+            () => client.GetKeyAttestationAsync(
+                name, version, TestContext.Current.CancellationToken));
         Assert.Equal(400, ex.Status);
     }
 }

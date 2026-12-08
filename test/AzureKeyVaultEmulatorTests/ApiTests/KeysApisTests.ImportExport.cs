@@ -18,7 +18,8 @@ partial class KeysApisTests
         ImportKeyOptions options = new(name, jwk);
         options.Properties.WithTag("source", "imported-from-test");
 
-        KeyVaultKey key = await client.ImportKeyAsync(options);
+        KeyVaultKey key = await client.ImportKeyAsync(
+            options, TestContext.Current.CancellationToken);
 
         Assert.Equal(KeyType.Rsa, key.KeyType);
         Assert.Collection(key.KeyOperations,
@@ -40,7 +41,8 @@ partial class KeysApisTests
         ImportKeyOptions options = new(name, jwk);
         options.Properties.WithTag("source", "imported-from-test");
 
-        KeyVaultKey imported = await client.ImportKeyAsync(options);
+        KeyVaultKey imported = await client.ImportKeyAsync(
+            options, TestContext.Current.CancellationToken);
 
         Assert.Equal(KeyType.Rsa, imported.KeyType);
         Assert.Collection(imported.KeyOperations,
@@ -51,7 +53,8 @@ partial class KeysApisTests
         Assert.Equal("source", tag);
         Assert.Equal("imported-from-test", value);
 
-        AsyncPageable<KeyProperties> versions = client.GetPropertiesOfKeyVersionsAsync(name);
+        AsyncPageable<KeyProperties> versions = client.GetPropertiesOfKeyVersionsAsync(
+            name, TestContext.Current.CancellationToken);
         int count = 0;
         bool foundImported = false;
         await foreach (KeyProperties version in versions)
@@ -77,7 +80,8 @@ partial class KeysApisTests
         JsonWebKey jwk = new(ecdsa, includePrivateParameters: true, [KeyOperation.Sign, KeyOperation.Verify]);
         ImportKeyOptions options = new(name, jwk);
 
-        KeyVaultKey key = await client.ImportKeyAsync(options);
+        KeyVaultKey key = await client.ImportKeyAsync(
+            options, TestContext.Current.CancellationToken);
 
         Assert.Equal(KeyType.Ec, key.KeyType);
         Assert.Equal(KeyCurveName.P256K, key.Key.CurveName);
@@ -94,7 +98,8 @@ partial class KeysApisTests
             Version = key.Properties.Version,
         };
         RequestFailedException ex = await Assert.ThrowsAsync<RequestFailedException>(
-            () => client.ReleaseKeyAsync(options));
+            () => client.ReleaseKeyAsync(
+                options, TestContext.Current.CancellationToken));
         Assert.Equal(500, ex.Status);
     }
 

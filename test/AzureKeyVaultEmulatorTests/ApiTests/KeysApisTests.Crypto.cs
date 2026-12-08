@@ -51,11 +51,15 @@ partial class KeysApisTests
 
         RequestFailedException ex;
         ex = await Assert.ThrowsAsync<RequestFailedException>(
-            () => cryptoClient.EncryptAsync(EncryptParameters.Rsa15Parameters(rawValue)));
+            () => cryptoClient.EncryptAsync(
+                EncryptParameters.Rsa15Parameters(rawValue),
+                TestContext.Current.CancellationToken));
         Assert.Equal(404, ex.Status);
 
         ex = await Assert.ThrowsAsync<RequestFailedException>(
-            () => cryptoClient.DecryptAsync(DecryptParameters.Rsa15Parameters(rawValue)));
+            () => cryptoClient.DecryptAsync(
+                DecryptParameters.Rsa15Parameters(rawValue),
+                TestContext.Current.CancellationToken));
         Assert.Equal(404, ex.Status);
     }
 
@@ -75,7 +79,8 @@ partial class KeysApisTests
             }),
         };
         req.Headers.Authorization = new("Bearer", LocalTokenCredential.Token);
-        HttpResponseMessage resp = await httpClient.SendAsync(req);
+        HttpResponseMessage resp = await httpClient.SendAsync(
+            req, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.NotFound, resp.StatusCode);
     }
 
@@ -95,7 +100,8 @@ partial class KeysApisTests
             }),
         };
         req.Headers.Authorization = new("Bearer", LocalTokenCredential.Token);
-        HttpResponseMessage resp = await httpClient.SendAsync(req);
+        HttpResponseMessage resp = await httpClient.SendAsync(
+            req, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.NotFound, resp.StatusCode);
     }
 
@@ -130,10 +136,12 @@ partial class KeysApisTests
         KeyVaultKey key = await CreateEcKeyAsync(name);
         CryptographyClient cryptoClient = CreateCryptoClient(key);
 
-        SignResult signRes = await cryptoClient.SignDataAsync(alg, data);
+        SignResult signRes = await cryptoClient.SignDataAsync(
+            alg, data, TestContext.Current.CancellationToken);
         Assert.Equal(key.Key.Id, signRes.KeyId);
 
-        VerifyResult verifyRes = await cryptoClient.VerifyDataAsync(alg, data, signRes.Signature);
+        VerifyResult verifyRes = await cryptoClient.VerifyDataAsync(
+            alg, data, signRes.Signature, TestContext.Current.CancellationToken);
         Assert.True(verifyRes.IsValid);
     }
 
@@ -145,13 +153,17 @@ partial class KeysApisTests
         byte[] data = Encoding.UTF8.GetBytes(dataToSign);
         SignatureAlgorithm alg = new("ES256K");
         CreateEcKeyOptions options = new(name) { CurveName = KeyCurveName.P256K, Enabled = true };
-        KeyVaultKey key = (await client.CreateEcKeyAsync(options)).Value;
+        KeyVaultKey key = (await client.CreateEcKeyAsync(
+            options,
+            TestContext.Current.CancellationToken)).Value;
         CryptographyClient cryptoClient = CreateCryptoClient(key);
 
-        SignResult signRes = await cryptoClient.SignDataAsync(alg, data);
+        SignResult signRes = await cryptoClient.SignDataAsync(
+            alg, data, TestContext.Current.CancellationToken);
         Assert.Equal(key.Key.Id, signRes.KeyId);
 
-        VerifyResult verifyRes = await cryptoClient.VerifyDataAsync(alg, data, signRes.Signature);
+        VerifyResult verifyRes = await cryptoClient.VerifyDataAsync(
+            alg, data, signRes.Signature, TestContext.Current.CancellationToken);
         Assert.True(verifyRes.IsValid);
     }
 
@@ -172,13 +184,17 @@ partial class KeysApisTests
         byte[] digest = SHA256.HashData(data);
         SignatureAlgorithm alg = new("ES256K");
         CreateEcKeyOptions options = new(name) { CurveName = KeyCurveName.P256K, Enabled = true };
-        KeyVaultKey key = (await client.CreateEcKeyAsync(options)).Value;
+        KeyVaultKey key = (await client.CreateEcKeyAsync(
+            options,
+            TestContext.Current.CancellationToken)).Value;
         CryptographyClient cryptoClient = CreateCryptoClient(key);
 
-        SignResult signRes = await cryptoClient.SignAsync(alg, digest);
+        SignResult signRes = await cryptoClient.SignAsync(
+            alg, digest, TestContext.Current.CancellationToken);
         Assert.Equal(key.Key.Id, signRes.KeyId);
 
-        VerifyResult verifyRes = await cryptoClient.VerifyAsync(alg, digest, signRes.Signature);
+        VerifyResult verifyRes = await cryptoClient.VerifyAsync(
+            alg, digest, signRes.Signature, TestContext.Current.CancellationToken);
         Assert.True(verifyRes.IsValid);
     }
 
@@ -194,10 +210,12 @@ partial class KeysApisTests
         KeyVaultKey key = await CreateRsaKeyAsync(name);
         CryptographyClient cryptoClient = CreateCryptoClient(key);
 
-        SignResult signRes = await cryptoClient.SignAsync(alg, digest);
+        SignResult signRes = await cryptoClient.SignAsync(
+            alg, digest, TestContext.Current.CancellationToken);
         Assert.Equal(key.Key.Id, signRes.KeyId);
 
-        VerifyResult verifyRes = await cryptoClient.VerifyAsync(alg, digest, signRes.Signature);
+        VerifyResult verifyRes = await cryptoClient.VerifyAsync(
+            alg, digest, signRes.Signature, TestContext.Current.CancellationToken);
         Assert.True(verifyRes.IsValid);
     }
 
@@ -217,10 +235,12 @@ partial class KeysApisTests
         KeyVaultKey key = await CreateRsaKeyAsync(name);
         CryptographyClient cryptoClient = CreateCryptoClient(key);
 
-        SignResult signRes = await cryptoClient.SignDataAsync(alg, data);
+        SignResult signRes = await cryptoClient.SignDataAsync(
+            alg, data, TestContext.Current.CancellationToken);
         Assert.Equal(key.Key.Id, signRes.KeyId);
 
-        VerifyResult verifyRes = await cryptoClient.VerifyDataAsync(alg, data, signRes.Signature);
+        VerifyResult verifyRes = await cryptoClient.VerifyDataAsync(
+            alg, data, signRes.Signature, TestContext.Current.CancellationToken);
         Assert.True(verifyRes.IsValid);
     }
 
@@ -240,7 +260,8 @@ partial class KeysApisTests
             }),
         };
         req.Headers.Authorization = new("Bearer", LocalTokenCredential.Token);
-        HttpResponseMessage resp = await httpClient.SendAsync(req);
+        HttpResponseMessage resp = await httpClient.SendAsync(
+            req, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.NotFound, resp.StatusCode);
     }
 
@@ -261,7 +282,8 @@ partial class KeysApisTests
             }),
         };
         req.Headers.Authorization = new("Bearer", LocalTokenCredential.Token);
-        HttpResponseMessage resp = await httpClient.SendAsync(req);
+        HttpResponseMessage resp = await httpClient.SendAsync(
+            req, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.NotFound, resp.StatusCode);
     }
 

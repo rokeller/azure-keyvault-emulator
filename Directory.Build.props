@@ -10,6 +10,12 @@
         <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
     </PropertyGroup>
 
+    <PropertyGroup Label="TestDependencyVersions">
+        <MoqVersionWildcard>4.*</MoqVersionWildcard>
+        <XunitVersionWildcard>4.*</XunitVersionWildcard>
+        <CoverletVersionWildcard>10.*</CoverletVersionWildcard>
+    </PropertyGroup>
+
     <PropertyGroup Condition="'$(ContinuousIntegrationBuild)' == 'true'">
         <RestoreLockedMode>true</RestoreLockedMode>
     </PropertyGroup>
