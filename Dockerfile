@@ -28,4 +28,4 @@ VOLUME ["/app/.vault"]
 VOLUME ["/app/.certs"]
 
 COPY --link .certs/emulator.pfx .certs/emulator.pfx
-COPY --chown=app:app --chmod=755 --link --from=build /app/publish .
+COPY --chown=1654:1654 --chmod=755 --link --from=build /app/publish .

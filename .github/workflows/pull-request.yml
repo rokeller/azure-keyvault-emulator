@@ -62,3 +62,12 @@ jobs:
         run: |
           cat .coverage/SummaryGithub.md >> $GITHUB_STEP_SUMMARY
 
+      # Also build the container to ensure the Docker build works.
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        id: build
+        with:
+          context: .
+          push: false
+          build-args: |
+            SKIP_CODE_GENERATION=true
