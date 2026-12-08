@@ -11,6 +11,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@iouring-engineering/openapi-merge-cli": "^1.5.1"
+    "@iouring-engineering/openapi-merge-cli": "^1.5.1",
+    "js-yaml": "~3.15.3"
   }
 }
