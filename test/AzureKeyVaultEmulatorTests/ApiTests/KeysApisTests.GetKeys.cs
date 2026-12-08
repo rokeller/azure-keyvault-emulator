@@ -15,7 +15,8 @@ partial class KeysApisTests
         await CreateKeyAsync(name);
 
         bool found = false;
-        AsyncPageable<KeyProperties> keys = client.GetPropertiesOfKeysAsync();
+        AsyncPageable<KeyProperties> keys = client.GetPropertiesOfKeysAsync(
+            TestContext.Current.CancellationToken);
         await foreach (KeyProperties key in keys)
         {
             if (key.Name == name)

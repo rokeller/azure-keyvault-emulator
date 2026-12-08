@@ -14,7 +14,8 @@ partial class SecretsApisTests
         string expectedName = Guid.NewGuid().ToString();
 
         KeyVaultSecret secret1 = await CreateSecretAsync(expectedName);
-        Response<KeyVaultSecret> actualLatest = await client.GetSecretAsync(expectedName);
+        Response<KeyVaultSecret> actualLatest = await client.GetSecretAsync(
+            expectedName, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(secret1.Id, actualLatest.Value.Id);
         Assert.Equal(secret1.Value, actualLatest.Value.Value);
         Assert.Equal(secret1.Properties.Enabled, actualLatest.Value.Properties.Enabled);
@@ -23,7 +24,8 @@ partial class SecretsApisTests
         Assert.Equal(secret1.Properties.Version, actualLatest.Value.Properties.Version);
 
         KeyVaultSecret secret2 = await CreateSecretAsync(expectedName);
-        actualLatest = await client.GetSecretAsync(expectedName);
+        actualLatest = await client.GetSecretAsync(
+            expectedName, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(secret2.Id, actualLatest.Value.Id);
         Assert.Equal(secret2.Value, actualLatest.Value.Value);
         Assert.Equal(secret2.Properties.Enabled, actualLatest.Value.Properties.Enabled);
@@ -39,7 +41,10 @@ partial class SecretsApisTests
         KeyVaultSecret expectedSecret = await CreateSecretAsync(expectedName);
 
         Response<KeyVaultSecret> actualLatestSecret = await client
-            .GetSecretAsync(expectedName, expectedSecret.Properties.Version);
+            .GetSecretAsync(
+                expectedName,
+                expectedSecret.Properties.Version,
+                TestContext.Current.CancellationToken);
         Assert.Equal(expectedSecret.Id, actualLatestSecret.Value.Id);
         Assert.Equal(expectedSecret.Properties.Version, actualLatestSecret.Value.Properties.Version);
     }
@@ -53,7 +58,10 @@ partial class SecretsApisTests
         await CreateSecretAsync(expectedName);
 
         Response<KeyVaultSecret> actualLatest = await client
-            .GetSecretAsync(expectedName, expected.Properties.Version);
+            .GetSecretAsync(
+                expectedName,
+                expected.Properties.Version,
+                TestContext.Current.CancellationToken);
         Assert.Equal(expected.Id, actualLatest.Value.Id);
         Assert.Equal(expected.Properties.Version, actualLatest.Value.Properties.Version);
     }
@@ -64,7 +72,8 @@ partial class SecretsApisTests
         string name = Guid.NewGuid().ToString();
 
         RequestFailedException ex = await Assert.ThrowsAsync<RequestFailedException>(
-            () => client.GetSecretAsync(name));
+            () => client.GetSecretAsync(
+                name, cancellationToken: TestContext.Current.CancellationToken));
         Assert.Equal(404, ex.Status);
     }
 
@@ -77,7 +86,8 @@ partial class SecretsApisTests
         await CreateSecretAsync(name);
 
         RequestFailedException ex = await Assert.ThrowsAsync<RequestFailedException>(
-            () => client.GetSecretAsync(name, version));
+            () => client.GetSecretAsync(
+                name, version, TestContext.Current.CancellationToken));
         Assert.Equal(404, ex.Status);
     }
 }

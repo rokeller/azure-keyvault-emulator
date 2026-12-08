@@ -16,7 +16,8 @@ partial class SecretsApisTests
         await CreateSecretAsync(name);
         await CreateSecretAsync(name);
 
-        AsyncPageable<SecretProperties> versions = client.GetPropertiesOfSecretVersionsAsync(name);
+        AsyncPageable<SecretProperties> versions = client.GetPropertiesOfSecretVersionsAsync(
+            name, TestContext.Current.CancellationToken);
         int count = 0;
         await foreach (SecretProperties version in versions)
         {
@@ -32,9 +33,11 @@ partial class SecretsApisTests
     {
         string name = Guid.NewGuid().ToString();
 
-        AsyncPageable<SecretProperties> versions = client.GetPropertiesOfSecretVersionsAsync(name);
-        IAsyncEnumerator<SecretProperties> enumerator = versions.GetAsyncEnumerator();
+        AsyncPageable<SecretProperties> versions = client.GetPropertiesOfSecretVersionsAsync(
+            name, TestContext.Current.CancellationToken);
+        IAsyncEnumerator<SecretProperties> enumerator = versions.GetAsyncEnumerator(
+            TestContext.Current.CancellationToken);
         Assert.False(await enumerator.MoveNextAsync());
-        Assert.Empty(versions.ToBlockingEnumerable(default));
+        Assert.Empty(versions.ToBlockingEnumerable(TestContext.Current.CancellationToken));
     }
 }

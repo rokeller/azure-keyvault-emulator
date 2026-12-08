@@ -13,10 +13,13 @@ partial class SecretsApisTests
     {
         string name = Guid.NewGuid().ToString();
         string value = Guid.NewGuid().ToString();
-        Response<KeyVaultSecret> initial = await client.SetSecretAsync(name, value);
+        Response<KeyVaultSecret> initial = await client.SetSecretAsync(
+            name, value, TestContext.Current.CancellationToken);
 
         Response<SecretProperties> update1 = await client
-            .UpdateSecretPropertiesAsync(new SecretProperties(initial.Value.Id));
+            .UpdateSecretPropertiesAsync(
+                new SecretProperties(initial.Value.Id),
+                 TestContext.Current.CancellationToken);
         Assert.Equal(initial.Value.Properties.CreatedOn, update1.Value.CreatedOn);
         Utils.AssertInLastTwoSeconds(update1.Value.UpdatedOn);
         Assert.Null(update1.Value.ContentType);
@@ -26,10 +29,12 @@ partial class SecretsApisTests
         Assert.Empty(update1.Value.Tags);
 
         Response<SecretProperties> update2 = await client
-            .UpdateSecretPropertiesAsync(new SecretProperties(initial.Value.Id)
-            {
-                ContentType = "text/plain",
-            });
+            .UpdateSecretPropertiesAsync(
+                new SecretProperties(initial.Value.Id)
+                {
+                    ContentType = "text/plain",
+                },
+                TestContext.Current.CancellationToken);
         Assert.Equal(initial.Value.Properties.CreatedOn, update2.Value.CreatedOn);
         Utils.AssertInLastTwoSeconds(update2.Value.UpdatedOn);
         Assert.Equal("text/plain", update2.Value.ContentType);
@@ -40,10 +45,12 @@ partial class SecretsApisTests
 
         DateTimeOffset nbf = DateTimeOffset.Now;
         Response<SecretProperties> update3 = await client
-            .UpdateSecretPropertiesAsync(new SecretProperties(initial.Value.Id)
-            {
-                NotBefore = nbf,
-            });
+            .UpdateSecretPropertiesAsync(
+                new SecretProperties(initial.Value.Id)
+                {
+                    NotBefore = nbf,
+                },
+                TestContext.Current.CancellationToken);
         Assert.Equal(initial.Value.Properties.CreatedOn, update3.Value.CreatedOn);
         Utils.AssertInLastTwoSeconds(update3.Value.UpdatedOn);
         Assert.Equal("text/plain", update3.Value.ContentType);
@@ -53,8 +60,9 @@ partial class SecretsApisTests
         Assert.Empty(update3.Value.Tags);
 
         Response<SecretProperties> update4 = await client
-            .UpdateSecretPropertiesAsync(new SecretProperties(initial.Value.Id)
-                .WithTag("environment", "test"));
+            .UpdateSecretPropertiesAsync(
+                new SecretProperties(initial.Value.Id).WithTag("environment", "test"),
+                TestContext.Current.CancellationToken);
         Assert.Equal(initial.Value.Properties.CreatedOn, update4.Value.CreatedOn);
         Utils.AssertInLastTwoSeconds(update4.Value.UpdatedOn);
         Assert.Equal("text/plain", update4.Value.ContentType);
@@ -66,7 +74,10 @@ partial class SecretsApisTests
         Assert.Equal("test", tag.Value);
 
         Response<KeyVaultSecret> final = await client
-            .GetSecretAsync(name, initial.Value.Properties.Version);
+            .GetSecretAsync(
+                name,
+                initial.Value.Properties.Version,
+                TestContext.Current.CancellationToken);
         Assert.Equal(value, final.Value.Value);
     }
 
@@ -77,8 +88,10 @@ partial class SecretsApisTests
         string version = Guid.NewGuid().ToString("N");
 
         RequestFailedException ex = await Assert.ThrowsAsync<RequestFailedException>(
-                    () => client.UpdateSecretPropertiesAsync(new SecretProperties(
-                        new Uri($"https://localhost.vault.azure.net/secrets/{name}/{version}"))));
+                    () => client.UpdateSecretPropertiesAsync(
+                        new SecretProperties(
+                            new Uri($"https://localhost.vault.azure.net/secrets/{name}/{version}")),
+                        TestContext.Current.CancellationToken));
         Assert.Equal(404, ex.Status);
     }
 
@@ -90,12 +103,15 @@ partial class SecretsApisTests
         Assert.Null(initial.Properties.ContentType);
         string version = initial.Properties.Version;
 
-        await client.UpdateSecretPropertiesAsync(new(initial.Id)
-        {
-            ContentType = "text/plain",
-        });
+        await client.UpdateSecretPropertiesAsync(
+            new(initial.Id)
+            {
+                ContentType = "text/plain",
+            },
+            TestContext.Current.CancellationToken);
 
-        KeyVaultSecret updated = await client.GetSecretAsync(name);
+        KeyVaultSecret updated = await client.GetSecretAsync(
+            name, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal("text/plain", updated.Properties.ContentType);
         Assert.Equal(version, updated.Properties.Version);
     }

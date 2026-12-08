@@ -37,7 +37,8 @@ public abstract partial class RngApisTests : IDisposable
     [InlineData(128)]
     public async Task GetRandomBytesWorksWhenCountInRange(int count)
     {
-        Response<byte[]> res = await client.GetRandomBytesAsync(count);
+        Response<byte[]> res = await client.GetRandomBytesAsync(
+            count, TestContext.Current.CancellationToken);
         Assert.Equal(count, res.Value.Length);
     }
 
@@ -46,7 +47,8 @@ public abstract partial class RngApisTests : IDisposable
     public async Task GetRandomBytesFailsWhenCountOutOfRange(int count)
     {
         await Assert.ThrowsAsync<RequestFailedException>(
-            () => client.GetRandomBytesAsync(count));
+            () => client.GetRandomBytesAsync(
+                count, TestContext.Current.CancellationToken));
     }
 }
 

@@ -16,7 +16,8 @@ partial class KeysApisTests
     public async Task BackupKeyCauses404ForInexistentSecrets()
     {
         RequestFailedException ex = await Assert.ThrowsAsync<RequestFailedException>(
-            () => client.BackupKeyAsync(Guid.NewGuid().ToString()));
+            () => client.BackupKeyAsync(
+                Guid.NewGuid().ToString(), TestContext.Current.CancellationToken));
         Assert.Equal(404, ex.Status);
     }
 
@@ -26,7 +27,8 @@ partial class KeysApisTests
         string name = Guid.NewGuid().ToString();
         await CreateKeyAsync(name);
 
-        byte[] backup = await client.BackupKeyAsync(name);
+        byte[] backup = await client.BackupKeyAsync(
+            name, TestContext.Current.CancellationToken);
         Assert.NotNull(backup);
     }
 
@@ -35,7 +37,8 @@ partial class KeysApisTests
     {
         byte[] backup = new byte[128];
         RequestFailedException ex = await Assert.ThrowsAsync<RequestFailedException>(
-            () => client.RestoreKeyBackupAsync(backup));
+            () => client.RestoreKeyBackupAsync(
+                backup, TestContext.Current.CancellationToken));
         Assert.Equal(500, ex.Status);
     }
 
@@ -44,10 +47,12 @@ partial class KeysApisTests
     {
         string name = Guid.NewGuid().ToString();
         await CreateEcKeyAsync(name);
-        byte[] backup = await client.BackupKeyAsync(name);
+        byte[] backup = await client.BackupKeyAsync(
+            name, TestContext.Current.CancellationToken);
 
         RequestFailedException ex = await Assert.ThrowsAsync<RequestFailedException>(
-            () => client.RestoreKeyBackupAsync(backup));
+            () => client.RestoreKeyBackupAsync(
+                backup, TestContext.Current.CancellationToken));
         Assert.Equal(409, ex.Status);
     }
 
@@ -69,7 +74,8 @@ partial class KeysApisTests
         byte[] backup = WebEncoders.Base64UrlDecode(backupBase64);
 
         RequestFailedException ex = await Assert.ThrowsAsync<RequestFailedException>(
-            () => client.RestoreKeyBackupAsync(backup));
+            () => client.RestoreKeyBackupAsync(
+                backup, TestContext.Current.CancellationToken));
         Assert.Equal(400, ex.Status);
     }
 
@@ -79,13 +85,16 @@ partial class KeysApisTests
         string name = Guid.NewGuid().ToString();
         KeyVaultKey initial = await CreateRsaKeyAsync(name);
 
-        byte[] backup = await client.BackupKeyAsync(name);
+        byte[] backup = await client.BackupKeyAsync(
+            name, TestContext.Current.CancellationToken);
         Assert.NotNull(backup);
 
-        await client.StartDeleteKeyAsync(name);
+        await client.StartDeleteKeyAsync(
+            name, TestContext.Current.CancellationToken);
 
         // Now restore the backup.
-        KeyVaultKey restored = await client.RestoreKeyBackupAsync(backup);
+        KeyVaultKey restored = await client.RestoreKeyBackupAsync(
+            backup, TestContext.Current.CancellationToken);
         Assert.Equivalent(initial, restored);
     }
 
@@ -103,7 +112,8 @@ partial class KeysApisTests
             Content = JsonContent.Create(new { value = WebEncoders.Base64UrlEncode(backup) }),
         };
         req.Headers.Authorization = new("Bearer", LocalTokenCredential.Token);
-        HttpResponseMessage resp = await httpClient.SendAsync(req);
+        HttpResponseMessage resp = await httpClient.SendAsync(
+            req, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.InternalServerError, resp.StatusCode);
     }
 }

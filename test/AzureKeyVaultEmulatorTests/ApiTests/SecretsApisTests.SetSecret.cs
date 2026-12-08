@@ -27,7 +27,8 @@ partial class SecretsApisTests
             },
         };
 
-        Response<KeyVaultSecret> result = await client.SetSecretAsync(secret);
+        Response<KeyVaultSecret> result = await client.SetSecretAsync(
+            secret, TestContext.Current.CancellationToken);
         Assert.NotNull(result);
 
         KeyVaultSecret createdSecret = result.Value;
@@ -56,7 +57,8 @@ partial class SecretsApisTests
         string name = Guid.NewGuid().ToString();
         string value = Guid.NewGuid().ToString();
 
-        Response<KeyVaultSecret> result = await client.SetSecretAsync(name, value);
+        Response<KeyVaultSecret> result = await client.SetSecretAsync(
+            name, value, TestContext.Current.CancellationToken);
         Assert.NotNull(result);
 
         KeyVaultSecret createdSecret = result.Value;

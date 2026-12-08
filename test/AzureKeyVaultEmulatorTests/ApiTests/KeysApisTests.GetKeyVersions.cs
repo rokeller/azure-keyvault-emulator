@@ -16,7 +16,8 @@ partial class KeysApisTests
         await CreateKeyAsync(name);
         await CreateKeyAsync(name);
 
-        AsyncPageable<KeyProperties> versions = client.GetPropertiesOfKeyVersionsAsync(name);
+        AsyncPageable<KeyProperties> versions = client.GetPropertiesOfKeyVersionsAsync(
+            name, TestContext.Current.CancellationToken);
         int count = 0;
         await foreach (KeyProperties version in versions)
         {
@@ -32,9 +33,11 @@ partial class KeysApisTests
     {
         string name = Guid.NewGuid().ToString();
 
-        AsyncPageable<KeyProperties> versions = client.GetPropertiesOfKeyVersionsAsync(name);
-        IAsyncEnumerator<KeyProperties> enumerator = versions.GetAsyncEnumerator();
+        AsyncPageable<KeyProperties> versions = client.GetPropertiesOfKeyVersionsAsync(
+            name, TestContext.Current.CancellationToken);
+        IAsyncEnumerator<KeyProperties> enumerator = versions.GetAsyncEnumerator(
+            TestContext.Current.CancellationToken);
         Assert.False(await enumerator.MoveNextAsync());
-        Assert.Empty(versions.ToBlockingEnumerable(default));
+        Assert.Empty(versions.ToBlockingEnumerable(TestContext.Current.CancellationToken));
     }
 }

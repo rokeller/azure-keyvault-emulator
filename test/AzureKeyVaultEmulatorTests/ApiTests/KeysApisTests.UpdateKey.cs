@@ -14,8 +14,9 @@ partial class KeysApisTests
         string name = Guid.NewGuid().ToString();
         KeyVaultKey initial = await CreateKeyAsync(name); ;
 
-        Response<KeyVaultKey> update1 = await client
-            .UpdateKeyPropertiesAsync(new(initial.Id));
+        Response<KeyVaultKey> update1 = await client.UpdateKeyPropertiesAsync(
+            new(initial.Id),
+            cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(initial.Properties.CreatedOn, update1.Value.Properties.CreatedOn);
         Utils.AssertInLastTwoSeconds(update1.Value.Properties.UpdatedOn);
         Assert.True(update1.Value.Properties.Enabled);
@@ -24,9 +25,10 @@ partial class KeysApisTests
         Assert.Empty(update1.Value.KeyOperations);
         Assert.Empty(update1.Value.Properties.Tags);
 
-        Response<KeyVaultKey> update2 = await client
-            .UpdateKeyPropertiesAsync(
-                new(initial.Id), [KeyOperation.Encrypt, KeyOperation.Decrypt]);
+        Response<KeyVaultKey> update2 = await client.UpdateKeyPropertiesAsync(
+                new(initial.Id),
+                [KeyOperation.Encrypt, KeyOperation.Decrypt],
+                TestContext.Current.CancellationToken);
         Assert.Equal(initial.Properties.CreatedOn, update2.Value.Properties.CreatedOn);
         Utils.AssertInLastTwoSeconds(update2.Value.Properties.UpdatedOn);
         Assert.True(update2.Value.Properties.Enabled);
@@ -36,11 +38,12 @@ partial class KeysApisTests
         Assert.Empty(update2.Value.Properties.Tags);
 
         DateTimeOffset nbf = DateTimeOffset.Now;
-        Response<KeyVaultKey> update3 = await client
-            .UpdateKeyPropertiesAsync(new(initial.Id)
+        Response<KeyVaultKey> update3 = await client.UpdateKeyPropertiesAsync(
+            new(initial.Id)
             {
                 NotBefore = nbf,
-            });
+            },
+            cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(initial.Properties.CreatedOn, update3.Value.Properties.CreatedOn);
         Utils.AssertInLastTwoSeconds(update3.Value.Properties.UpdatedOn);
         Assert.Null(update3.Value.Properties.Enabled);
@@ -48,9 +51,9 @@ partial class KeysApisTests
         Assert.Null(update3.Value.Properties.ExpiresOn);
         Assert.Empty(update3.Value.Properties.Tags);
 
-        Response<KeyVaultKey> update4 = await client
-            .UpdateKeyPropertiesAsync(new KeyProperties(initial.Id)
-                .WithTag("environment", "test"));
+        Response<KeyVaultKey> update4 = await client.UpdateKeyPropertiesAsync(
+            new KeyProperties(initial.Id).WithTag("environment", "test"),
+            cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(initial.Properties.CreatedOn, update4.Value.Properties.CreatedOn);
         Utils.AssertInLastTwoSeconds(update4.Value.Properties.UpdatedOn);
         Assert.Null(update4.Value.Properties.Enabled);
@@ -68,8 +71,9 @@ partial class KeysApisTests
         string version = Guid.NewGuid().ToString("N");
 
         RequestFailedException ex = await Assert.ThrowsAsync<RequestFailedException>(
-                    () => client.UpdateKeyPropertiesAsync(new(
-                        new Uri($"https://localhost.vault.azure.net/keys/{name}/{version}"))));
+                    () => client.UpdateKeyPropertiesAsync(
+                        new(new Uri($"https://localhost.vault.azure.net/keys/{name}/{version}")),
+                        cancellationToken: TestContext.Current.CancellationToken));
         Assert.Equal(404, ex.Status);
     }
 
@@ -81,12 +85,15 @@ partial class KeysApisTests
         Assert.True(initial.Properties.Enabled);
         string version = initial.Properties.Version;
 
-        await client.UpdateKeyPropertiesAsync(new(initial.Id)
-        {
-            Enabled = false,
-        });
+        await client.UpdateKeyPropertiesAsync(
+            new(initial.Id)
+            {
+                Enabled = false,
+            },
+            cancellationToken: TestContext.Current.CancellationToken);
 
-        KeyVaultKey updated = await client.GetKeyAsync(name);
+        KeyVaultKey updated = await client.GetKeyAsync(name,
+            cancellationToken: TestContext.Current.CancellationToken);
         Assert.False(updated.Properties.Enabled);
         Assert.Equal(version, updated.Properties.Version);
     }
