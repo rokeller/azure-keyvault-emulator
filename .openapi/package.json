@@ -10,7 +10,6 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "packageManager": "pnpm@10.8.0",
   "dependencies": {
     "@iouring-engineering/openapi-merge-cli": "^1.5.1"
   }
